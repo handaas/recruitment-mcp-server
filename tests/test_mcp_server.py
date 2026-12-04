@@ -45,21 +45,42 @@ class GatewayTests(TestCase):
 class ToolTests(TestCase):
     def test_registered_tool_names(self) -> None:
         tools = asyncio.run(server.mcp.list_tools())
-        self.assertEqual(
-            {tool.name for tool in tools},
-            {
-                "recruitment_enterprise_search",
-                "recruitment_job_search",
-                "recruitment_employer_profile",
-                "recruitment_demand_analysis",
-                "recruitment_salary",
-                "recruitment_trend",
-            },
-        )
+        legacy_tools = {
+            "recruitment_enterprise_search",
+            "recruitment_job_search",
+            "recruitment_employer_profile",
+            "recruitment_demand_analysis",
+            "recruitment_salary",
+            "recruitment_trend",
+        }
+        added_tools = {
+            "recruitment_social_security_info",
+            "recruitment_business_scale",
+        }
+        registered = {tool.name for tool in tools}
+        self.assertTrue(legacy_tools.issubset(registered))
+        self.assertEqual(registered, legacy_tools | added_tools)
         for tool in tools:
             self.assertEqual(tool.outputSchema.get("type"), "object")
             self.assertTrue(tool.annotations.readOnlyHint)
             self.assertFalse(tool.annotations.destructiveHint)
+
+    def test_social_security_and_business_scale_tools(self) -> None:
+        with patch.object(server, "call_api", return_value={"year": "2024", "oldAgeInsuranceNum": 120}) as call:
+            res = server.recruitment_social_security_info("企业A", arYear="2024")
+        self.assertEqual(res["oldAgeInsuranceNum"], 120)
+        call.assert_called_once_with(
+            server.PRODUCT_IDS["social_security"],
+            {"matchKeyword": "企业A", "keywordType": "name", "arYear": "2024"},
+        )
+
+        with patch.object(server, "call_api", return_value={"enterpriseScale": "100-499人"}) as call:
+            scale = server.recruitment_business_scale("企业A")
+        self.assertEqual(scale["enterpriseScale"], "100-499人")
+        call.assert_called_once_with(
+            server.PRODUCT_IDS["business_scale"],
+            {"matchKeyword": "企业A", "keywordType": "name"},
+        )
 
     def test_enterprise_search_resolves_abbreviated_company_names(self) -> None:
         with patch.object(

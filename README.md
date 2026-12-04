@@ -141,6 +141,8 @@ python server/mcp_server.py streamable-http
 | `recruitment_demand_analysis` | `view=statistics` 人才需求统计 | `66b338e274bf098447db7f1b` |
 | `recruitment_salary` | 职位薪酬范围明细 | `66b338e274bf098447db7f09` |
 | `recruitment_trend` | 招聘数量、近三月统计、更新频率和平均薪资 | `66b338e274bf098447db7f1b` |
+| `recruitment_social_security_info` | 工商年报社保参保人数与基数（增量兼容） | `66a25a5fc9953b6f556f310c` |
+| `recruitment_business_scale` | 企业人员规模与年营业额区间（增量兼容） | `67189489ae286373219cdd32` |
 
 ### 1. recruitment_enterprise_search
 

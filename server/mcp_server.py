@@ -31,6 +31,8 @@ PRODUCT_IDS = {
     "enterprise_search": "675cea1f0e009a9ea37edaa1",
     "recruitment_details": "66b338e274bf098447db7f09",
     "recruitment_statistics": "66b338e274bf098447db7f1b",
+    "social_security": "66a25a5fc9953b6f556f310c",
+    "business_scale": "67189489ae286373219cdd32",
 }
 
 KeywordType = Literal["name", "nameId", "regNumber", "socialCreditCode"]
@@ -376,6 +378,51 @@ def recruitment_trend(
         "recruitingAvgWorkingSalary",
     )
     return {field: result.get(field) for field in fields}
+
+
+@mcp.tool(title="企业社保信息", annotations=READ_ONLY_TOOL)
+def recruitment_social_security_info(
+    matchKeyword: str,
+    keywordType: KeywordType = "name",
+    arYear: str | None = None,
+) -> dict[str, Any]:
+    """
+    查询企业工商年报披露的社保参保人数、缴费基数与欠缴信息（增量兼容）。
+
+    参数:
+    - matchKeyword: 企业名称、企业 ID、注册号或统一社会信用代码。
+    - keywordType: matchKeyword 的主体类型。
+    - arYear: 可选年报年份，默认返回最新一年披露数据。
+    """
+    return call_api(
+        PRODUCT_IDS["social_security"],
+        {
+            "matchKeyword": matchKeyword,
+            "keywordType": keywordType,
+            "arYear": arYear,
+        },
+    )
+
+
+@mcp.tool(title="企业经营规模", annotations=READ_ONLY_TOOL)
+def recruitment_business_scale(
+    matchKeyword: str,
+    keywordType: KeywordType = "name",
+) -> dict[str, Any]:
+    """
+    查询企业人员规模区间与年营业额区间（增量兼容）。
+
+    参数:
+    - matchKeyword: 企业名称、企业 ID、注册号或统一社会信用代码。
+    - keywordType: matchKeyword 的主体类型。
+    """
+    return call_api(
+        PRODUCT_IDS["business_scale"],
+        {
+            "matchKeyword": matchKeyword,
+            "keywordType": keywordType,
+        },
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
