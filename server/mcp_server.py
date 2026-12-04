@@ -387,7 +387,7 @@ def recruitment_social_security_info(
     arYear: str | None = None,
 ) -> dict[str, Any]:
     """
-    查询企业工商年报披露的社保参保人数、缴费基数与欠缴信息（增量兼容）。
+    查询企业工商年报披露的社保参保人数、缴费基数与欠缴信息。
 
     参数:
     - matchKeyword: 企业名称、企业 ID、注册号或统一社会信用代码。
@@ -410,7 +410,7 @@ def recruitment_business_scale(
     keywordType: KeywordType = "name",
 ) -> dict[str, Any]:
     """
-    查询企业人员规模区间与年营业额区间（增量兼容）。
+    查询企业人员规模区间与年营业额区间。
 
     参数:
     - matchKeyword: 企业名称、企业 ID、注册号或统一社会信用代码。

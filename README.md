@@ -12,11 +12,13 @@
 - 👥 企业用人需求分析
 - 💰 招聘职位薪酬查询
 - 📈 企业招聘趋势概览
+- 🧾 企业工商年报社保信息查询
+- 📊 企业人员规模与营收区间查询
 
 ## 服务设计说明
 
-- 服务定位为“企业用人需求洞察”，以企业识别为入口，组合职位、画像、薪酬和趋势信息形成用人需求判断。
-- 服务按实际业务场景提供 6 个 Tool，不按上游 API 数量平铺工具。
+- 服务定位为“企业用人需求洞察”，以企业识别为入口，组合职位、画像、薪酬、趋势、社保与人员规模信息形成用人需求判断。
+- 服务按实际业务场景提供 8 个 Tool，不按上游 API 数量平铺工具。
 - 用户只提供企业简称时，先用 `recruitment_enterprise_search` 获取企业全称或稳定 ID。
 - 招聘明细和招聘统计两个 Product ID 由不同场景 Tool 复用。
 - `recruitment_demand_analysis` 通过 `view` 选择明细或统计，单次只访问一个 Product ID。
@@ -141,8 +143,8 @@ python server/mcp_server.py streamable-http
 | `recruitment_demand_analysis` | `view=statistics` 人才需求统计 | `66b338e274bf098447db7f1b` |
 | `recruitment_salary` | 职位薪酬范围明细 | `66b338e274bf098447db7f09` |
 | `recruitment_trend` | 招聘数量、近三月统计、更新频率和平均薪资 | `66b338e274bf098447db7f1b` |
-| `recruitment_social_security_info` | 工商年报社保参保人数与基数（增量兼容） | `66a25a5fc9953b6f556f310c` |
-| `recruitment_business_scale` | 企业人员规模与年营业额区间（增量兼容） | `67189489ae286373219cdd32` |
+| `recruitment_social_security_info` | 工商年报社保参保人数与基数 | `66a25a5fc9953b6f556f310c` |
+| `recruitment_business_scale` | 企业人员规模与年营业额区间 | `67189489ae286373219cdd32` |
 
 ### 1. recruitment_enterprise_search
 
@@ -221,6 +223,29 @@ python server/mcp_server.py streamable-http
 - `recruitingAvgUpdate`：岗位平均更新频率。
 - `recruitingAvgWorkingSalary`：平均招聘薪资。
 
+### 7. recruitment_social_security_info
+
+**功能**：查询企业工商年报披露的社保参保人数、缴费基数与欠缴信息。
+
+**主要参数**：
+
+- `matchKeyword`（必需）：企业名称、企业 ID、注册号或统一社会信用代码。
+- `keywordType`（可选）：企业标识类型，默认 `name`。
+- `arYear`（可选）：年报年份，默认返回最新一年披露数据。
+
+**返回**：企业年报披露的参保人数、缴费基数与社保相关信息。
+
+### 8. recruitment_business_scale
+
+**功能**：查询企业人员规模区间与年营业额区间。
+
+**主要参数**：
+
+- `matchKeyword`（必需）：企业名称、企业 ID、注册号或统一社会信用代码。
+- `keywordType`（可选）：企业标识类型，默认 `name`。
+
+**返回**：企业人员规模区间及年营业额区间等规模指标。
+
 ## 使用场景
 
 1. **企业定位**：通过简称或品牌词确认企业全称与稳定标识。
@@ -270,6 +295,16 @@ python server/mcp_server.py streamable-http
 
 1. 小米科技有限责任公司当前招聘热度和近三月趋势怎样？
 2. 查询京东近期招聘人数、岗位数和平均薪资。
+
+### recruitment_social_security_info（企业社保信息）
+
+1. 查询某企业最新工商年报披露的社保参保人数。
+2. 查看某企业 2024 年年报的社保缴费情况。
+
+### recruitment_business_scale（企业经营规模）
+
+1. 查询某企业的人员规模区间与年营业额区间。
+2. 对比两家目标企业的经营规模区间。
 
 ## 测试验证
 
