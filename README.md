@@ -14,11 +14,14 @@
 - 📈 企业招聘趋势概览
 - 🧾 企业工商年报社保信息查询
 - 📊 企业人员规模与营收区间查询
+- 💡 企业专利结构与年度申请趋势统计
+- ⚖️ 企业开庭公告明细查询
+- ⚖️ 企业法律诉讼风险概况核查
 
 ## 服务设计说明
 
 - 服务定位为“企业用人需求洞察”，以企业识别为入口，组合职位、画像、薪酬、趋势、社保与人员规模信息形成用人需求判断。
-- 服务按实际业务场景提供 8 个 Tool，不按上游 API 数量平铺工具。
+- 服务按实际业务场景提供 11 个 Tool，不按上游 API 数量平铺工具。
 - 用户只提供企业简称时，先用 `recruitment_enterprise_search` 获取企业全称或稳定 ID。
 - 招聘明细和招聘统计两个 Product ID 由不同场景 Tool 复用。
 - `recruitment_demand_analysis` 通过 `view` 选择明细或统计，单次只访问一个 Product ID。
@@ -145,6 +148,9 @@ python server/mcp_server.py streamable-http
 | `recruitment_trend` | 招聘数量、近三月统计、更新频率和平均薪资 | `66b338e274bf098447db7f1b` |
 | `recruitment_social_security_info` | 工商年报社保参保人数与基数 | `66a25a5fc9953b6f556f310c` |
 | `recruitment_business_scale` | 企业人员规模与年营业额区间 | `67189489ae286373219cdd32` |
+| `recruitment_patent_stats` | 专利统计 | `66d5b7df537c3f61d646c230` |
+| `recruitment_court_hearings` | 开庭公告 | `66a0e123bc2d198e864482c4` |
+| `recruitment_litigation_risk_profile` | 法律诉讼风险概况 | `66bb1aa834d3cd3e43928163` |
 
 ### 1. recruitment_enterprise_search
 
@@ -245,6 +251,51 @@ python server/mcp_server.py streamable-http
 - `keywordType`（可选）：企业标识类型，默认 `name`。
 
 **返回**：企业人员规模区间及年营业额区间等规模指标。
+
+### 9. recruitment_patent_stats
+
+**功能**：专利统计。查询企业专利统计概况，返回专利总量、专利类型分布（发明/实用新型/外观设计）、法律状态分布及历年申请与授权趋势。
+
+**主要参数**：
+
+- `matchKeyword`（必需）：匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType`（可选）：主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回**：
+
+- 专利总量、按类型分布（发明、实用新型、外观设计）统计
+- 按法律状态分布及历年申请/授权趋势统计列表
+
+### 10. recruitment_court_hearings
+
+**功能**：开庭公告。查询与企业相关的法院开庭公告明细，返回案号、案由、开庭日期、审理法院及原被告当事人信息，用于排查劳动争议、商标侵权或合同纠纷动向。
+
+**主要参数**：
+
+- `matchKeyword`（必需）：匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `pageIndex`（可选）：页码 - 从1开始
+- `pageSize`（可选）：分页大小 - 一页最多获取50条数据，范围 1-50
+- `keywordType`（可选）：主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码)
+
+**返回**：
+
+- `total`: 开庭公告总数
+- `resultList`: 开庭公告列表（含案号、案由、开庭日期、审理法院、原告与被告信息等）
+
+### 11. recruitment_litigation_risk_profile
+
+**功能**：法律诉讼风险概况。查询企业法律诉讼风险概况，汇总法院公告、立案公告、开庭公告、裁判文书、被执行人、失信被执行人及限制高消费等统计与明细。
+
+**主要参数**：
+
+- `matchKeyword`（必需）：匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType`（可选）：主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回**：
+
+- `courtAnnouncementCount` / `filingCount` / `courtHearingCount`: 法院公告、立案与开庭统计
+- `judgmentCount` / `executedCount` / `dishonestCount` / `highConsumptionCount`: 裁判文书、被执行、失信与限高统计
+- 各类司法涉诉记录列表与风险概况明细
 
 ## 使用场景
 
